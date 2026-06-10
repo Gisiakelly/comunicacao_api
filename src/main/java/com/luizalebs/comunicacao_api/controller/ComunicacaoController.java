@@ -31,9 +31,9 @@ public class ComunicacaoController {
     }
 
     @GetMapping()
-    @Operation(summary = "Buscar dados do usuário por agendamento", description = "Buscar usuário")
+    @Operation(summary = "Buscar dados do usuário por email", description = "Buscar usuário")
     @ApiResponse(responseCode = "200", description = "Agendamento cadastrado")
-    @ApiResponse(responseCode = "404", description = "Agendamento não cadastrado")
+    @ApiResponse(responseCode = "403", description = "Agendamento não cadastrado")
     @ApiResponse(responseCode = "500", description = "Erro no servidor")
     public ResponseEntity<ComunicacaoOutDTO> buscarStatus(@RequestParam String emailDestinatario) {
         return ResponseEntity.ok(service.buscarStatusComunicacao(emailDestinatario));
@@ -42,7 +42,7 @@ public class ComunicacaoController {
     @PatchMapping("/cancelar")
     @Operation(summary = "Altera status do agendamento", description = "Altera status dos agendamentos cadastradas")
     @ApiResponse(responseCode = "200", description = "Agendamento atualizado com sucesso")
-    @ApiResponse(responseCode = "404", description = "Agendamento não cadastrado")
+    @ApiResponse(responseCode = "403", description = "Agendamento não cadastrado")
     @ApiResponse(responseCode = "500", description = "Erro no servidor")
     public ResponseEntity<ComunicacaoOutDTO> cancelarStatus(@RequestParam String emailDestinatario) {
         return ResponseEntity.ok(service.alterarStatusComunicacao(emailDestinatario));
@@ -51,7 +51,7 @@ public class ComunicacaoController {
     @PostMapping
     @Operation(summary = "Notificação de agendamento", description = "Enviar notificação de agendamentos cadastrados")
     @ApiResponse(responseCode = "200", description = "Notificação enviada com sucesso")
-    @ApiResponse(responseCode = "404", description = "Notificação não cadastrado")
+    @ApiResponse(responseCode = "403", description = "Notificação não cadastrado")
     @ApiResponse(responseCode = "500", description = "Erro no servidor")
     public ResponseEntity<String> enviar(@RequestBody notificacaoDTO dto) {notificacaoService.criarComunicacao(dto);
 
