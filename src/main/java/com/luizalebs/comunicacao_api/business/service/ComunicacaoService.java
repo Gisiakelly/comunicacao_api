@@ -1,8 +1,8 @@
 package com.luizalebs.comunicacao_api.business.service;
 
-import com.luizalebs.comunicacao_api.business.converter.ComunicacaoConverter;
 import com.luizalebs.comunicacao_api.business.dto.ComunicacaoInDTO;
 import com.luizalebs.comunicacao_api.business.dto.ComunicacaoOutDTO;
+import com.luizalebs.comunicacao_api.business.mapper.ComunicacaoMapper;
 import com.luizalebs.comunicacao_api.infraestructure.entities.ComunicacaoEntity;
 import com.luizalebs.comunicacao_api.infraestructure.enums.StatusEnvioEnum;
 import com.luizalebs.comunicacao_api.infraestructure.exceptions.BusinessException;
@@ -16,40 +16,45 @@ import java.util.Objects;
 public class ComunicacaoService {
 
     private final ComunicacaoRepository repository;
-    private final ComunicacaoConverter converter;
+    private final ComunicacaoMapper mapper;
 
-    public ComunicacaoService(ComunicacaoRepository repository, ComunicacaoConverter converter) {
+    public ComunicacaoService(ComunicacaoRepository repository, ComunicacaoMapper mapper) {
         this.repository = repository;
-        this.converter = converter;
+        this.mapper = mapper;
     }
 
     public ComunicacaoOutDTO agendarComunicacao(ComunicacaoInDTO dto) {
+
         if (Objects.isNull(dto)) {
-            throw new BusinessException( "Os dados da comunicação são obrigatórios.");
+            throw new BusinessException("Os dados da comunicação são obrigatórios.");
         }
         dto.setStatusEnvio(StatusEnvioEnum.PENDENTE);
-        ComunicacaoEntity entity = converter.paraEntity(dto);
-        repository.save(entity);
-        ComunicacaoOutDTO outDTO = converter.paraDTO(entity);
-        return outDTO;
+        ComunicacaoEntity comunicacaoEntity = mapper.paraEntity(dto);
+        comunicacaoEntity = repository.save(comunicacaoEntity);
+        return mapper.paraDTO(comunicacaoEntity);
     }
 
     public ComunicacaoOutDTO buscarStatusComunicacao(String emailDestinatario) {
+
         ComunicacaoEntity entity = repository.findByEmailDestinatario(emailDestinatario);
         if (Objects.isNull(entity)) {
-            throw new ResourceNotFoundException( "E-mail não encontrado ");
+            throw new ResourceNotFoundException("E-mail não encontrado");
         }
-        return converter.paraDTO(entity);
+        return mapper.paraDTO(entity);
     }
 
     public ComunicacaoOutDTO alterarStatusComunicacao(String emailDestinatario) {
+
         ComunicacaoEntity entity = repository.findByEmailDestinatario(emailDestinatario);
+
         if (Objects.isNull(entity)) {
-            throw new ResourceNotFoundException( "Comunicação não encontrada para o e-mail: ");
+            throw new ResourceNotFoundException(
+                    "Comunicação não encontrada para o e-mail: "
+                            + emailDestinatario);
         }
         entity.setStatusEnvio(StatusEnvioEnum.CANCELADO);
-        repository.save(entity);
-        return (converter.paraDTO(entity));
+        entity = repository.save(entity);
+        return mapper.paraDTO(entity);
     }
 
 }
